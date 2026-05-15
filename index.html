@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Gramátrico - 60+ Verified Spanish Rules</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f4f8;
+            padding: 20px;
+            color: #1e293b;
+            padding-bottom: 80px;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 24px; }
+        h1 { font-size: 1.8rem; background: linear-gradient(135deg, #2563eb, #7c3aed); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .sub { color: #475569; font-size: 0.8rem; }
+        
+        .daily-queue {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        .daily-title { display: flex; justify-content: space-between; margin-bottom: 12px; font-weight: 600; }
+        .due-count { background: #f59e0b; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; }
+        .progress-bar { background: #334155; border-radius: 10px; height: 8px; margin: 12px 0; overflow: hidden; }
+        .progress-fill { background: #10b981; height: 100%; width: 0%; transition: width 0.3s; }
+        .stats-row { display: flex; justify-content: space-between; font-size: 0.75rem; color: #94a3b8; flex-wrap: wrap; gap: 8px; }
+        
+        .controls { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        .search-box { flex: 1; padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 16px; font-size: 0.9rem; background: white; }
+        .topic-filter { padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 16px; background: white; cursor: pointer; }
+        
+        .view-toggle {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .toggle-btn {
+            padding: 8px 16px;
+            border: none;
+            background: #e2e8f0;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .toggle-btn.active { background: #2563eb; color: white; }
+        .toggle-btn.fav-btn { background: #fef3c7; color: #92400e; }
+        .toggle-btn.fav-btn.active { background: #f59e0b; color: white; }
+        
+        .rule-card {
+            background: white;
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 14px;
+            border: 1px solid #e2e8f0;
+            position: relative;
+        }
+        .rule-card.due-today { border-left: 4px solid #f59e0b; background: #fffbeb; }
+        .rule-card.favorite { background: #fef9c3; border: 1px solid #f59e0b; }
+        
+        .rule-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .topic-badge { background: #e0e7ff; color: #4338ca; padding: 3px 10px; border-radius: 20px; font-size: 0.65rem; font-weight: 600; }
+        
+        .audio-btn {
+            background: #e0e7ff;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.1s;
+            color: #4338ca;
+        }
+        .audio-btn:hover { background: #2563eb; color: white; transform: scale(1.05); }
+        .audio-btn.playing { background: #10b981; color: white; animation: pulse 0.5s; }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .favorite-star {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            padding: 4px;
+            transition: transform 0.1s;
+            color: #cbd5e1;
+        }
+        .favorite-star.active { color: #f59e0b; }
+        .favorite-star:hover { transform: scale(1.1); }
+        
+        .explanation-box {
+            background: #e0f2fe;
+            padding: 12px;
+            border-radius: 12px;
+            margin: 10px 0;
+            font-size: 0.9rem;
+            border-left: 4px solid #0284c7;
+        }
+        .trick-box {
+            background: #fef9c3;
+            border-left: 4px solid #eab308;
+            padding: 10px;
+            border-radius: 12px;
+            margin: 10px 0;
+            font-size: 0.85rem;
+        }
+        .trick-label { font-weight: 700; font-size: 0.65rem; text-transform: uppercase; color: #854d0e; }
+        .examples { background: #f8fafc; padding: 10px; border-radius: 12px; margin-top: 10px; font-size: 0.85rem; }
+        .example-good { color: #15803d; margin: 4px 0; }
+        .example-bad { color: #b91c1c; margin: 4px 0; }
+        
+        .mastery-buttons { display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end; flex-wrap: wrap; }
+        .mastery-btn { padding: 6px 12px; border: none; border-radius: 20px; font-size: 0.7rem; font-weight: 600; cursor: pointer; }
+        .btn-again { background: #ef4444; color: white; }
+        .btn-hard { background: #f59e0b; color: white; }
+        .btn-good { background: #10b981; color: white; }
+        .btn-easy { background: #3b82f6; color: white; }
+        .review-badge { font-size: 0.65rem; color: #64748b; margin-top: 8px; text-align: right; }
+        
+        .add-rule-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2563eb;
+            color: white;
+            width: 52px;
+            height: 52px;
+            border-radius: 26px;
+            border: none;
+            font-size: 26px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+            z-index: 100;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+        .modal-content {
+            background: white;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 28px;
+            padding: 20px;
+            max-height: 85%;
+            overflow-y: auto;
+        }
+        .modal input, .modal textarea, .modal select {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 0.85rem;
+        }
+        .modal button { background: #2563eb; color: white; border: none; padding: 10px 18px; border-radius: 24px; margin-right: 8px; cursor: pointer; }
+        .empty-state { text-align: center; padding: 40px 20px; color: #64748b; }
+        footer { text-align: center; margin-top: 30px; font-size: 0.65rem; color: #94a3b8; padding-bottom: 20px; }
+        
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            z-index: 150;
+            animation: fadeOut 1.5s ease-out forwards;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+        
+        .rule-count-badge {
+            background: #2563eb;
+            color: white;
+            border-radius: 20px;
+            padding: 2px 8px;
+            font-size: 0.7rem;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📘 Gramátrico 🔊</h1>
+        <div class="sub">60+ verified Spanish rules · audio · favorites · spaced repetition</div>
+    </div>
+
+    <div class="daily-queue">
+        <div class="daily-title"><span>📅 Today's Review</span><span class="due-count" id="dueCount">0 due</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="stats-row"><span id="masteredCount">0 mastered</span><span id="favoriteCount">0 ★ fav</span><span id="totalRules">0 total</span></div>
+    </div>
+
+    <div class="view-toggle">
+        <button class="toggle-btn active" id="showDueBtn">📚 Due today</button>
+        <button class="toggle-btn" id="showAllBtn">🗂️ All rules</button>
+        <button class="toggle-btn fav-btn" id="showFavBtn">⭐ Favorites</button>
+    </div>
+
+    <div class="controls">
+        <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search rules or tricks...">
+        <select id="topicFilter" class="topic-filter">
+            <option value="all">All topics</option>
+            <option value="Ser/Estar">Ser/Estar</option>
+            <option value="Gender">Gender</option>
+            <option value="Por/Para">Por/Para</option>
+            <option value="Past Tenses">Past Tenses</option>
+            <option value="Present Tense">Present Tense</option>
+            <option value="Future/Conditional">Future/Conditional</option>
+            <option value="Subjunctive">Subjunctive</option>
+            <option value="Commands">Commands</option>
+            <option value="Verbs">Verbs</option>
+            <option value="Expressions">Expressions</option>
+            <option value="Pronouns">Pronouns</option>
+            <option value="Prepositions">Prepositions</option>
+            <option value="Conjunctions">Conjunctions</option>
+            <option value="Accents">Accents</option>
+            <option value="Questions">Questions</option>
+            <option value="Numbers">Numbers</option>
+            <option value="Adjectives">Adjectives</option>
+        </select>
+    </div>
+
+    <div id="rulesList"></div>
+    <footer>🔊 Click speaker to hear rule name · ⭐ Star favorites · Rate to schedule reviews</footer>
+</div>
+<button class="add-rule-btn" id="openModalBtn">+</button>
+
+<div id="ruleModal" class="modal">
+    <div class="modal-content">
+        <h3>➕ Add your own rule</h3>
+        <label>Rule name</label><input type="text" id="newTitle">
+        <label>Topic</label>
+        <select id="newTopic">
+            <option>Ser/Estar</option><option>Gender</option><option>Por/Para</option>
+            <option>Past Tenses</option><option>Present Tense</option><option>Future/Conditional</option>
+            <option>Subjunctive</option><option>Commands</option><option>Verbs</option>
+            <option>Expressions</option><option>Pronouns</option><option>Prepositions</option>
+            <option>Conjunctions</option><option>Accents</option><option>Questions</option>
+            <option>Numbers</option><option>Adjectives</option>
+        </select>
+        <label>Plain English explanation</label><textarea id="newRuleText" rows="3" placeholder="Explain like I'm 10..."></textarea>
+        <label>🧠 Memory trick</label><textarea id="newTrick" rows="2"></textarea>
+        <label>✅ Good example</label><textarea id="newGoodEx" rows="2"></textarea>
+        <label>❌ Bad example</label><textarea id="newBadEx" rows="2"></textarea>
+        <button id="saveRuleBtn">Save</button><button id="closeModalBtn" style="background:#94a3b8;">Cancel</button>
+    </div>
+</div>
+
+<script>
+    function getTodayStr() { return new Date().toISOString().split('T')[0]; }
+    
+    function getNextReview(quality, ease, interval) {
+        let newEase = ease || 2.5;
+        let newInterval = interval || 1;
+        if (quality === 0) { newInterval = 1; newEase = Math.max(1.3, newEase - 0.2); }
+        else if (quality === 1) { newInterval = Math.max(1, Math.round(newInterval * 1.2)); newEase = Math.max(1.3, newEase - 0.15); }
+        else if (quality === 2) { newInterval = newInterval === 1 ? 1 : Math.round(newInterval * newEase); }
+        else if (quality === 3) { newInterval = newInterval === 1 ? 4 : Math.round(newInterval * newEase * 1.3); newEase = newEase + 0.15; }
+        let nextDate = new Date(); nextDate.setDate(nextDate.getDate() + newInterval);
+        return { nextReview: nextDate.toISOString().split('T')[0], ease: newEase, interval: newInterval };
+    }
+
+    function speakText(text, element) {
+        if (!window.speechSynthesis) {
+            showToast("Audio not supported");
+            return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'es-ES';
+        utterance.rate = 0.9;
+        utterance.pitch = 1.0;
+        if (element) {
+            element.classList.add('playing');
+            utterance.onend = () => element.classList.remove('playing');
+            utterance.onerror = () => element.classList.remove('playing');
+        }
+        window.speechSynthesis.speak(utterance);
+    }
+    
+    function showToast(message) {
+        const existing = document.querySelector('.toast');
+        if (existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 1500);
+    }
+
+    // ========== 60+ RULES DATABASE (VERIFIED COUNT = 62) ==========
+    const rulesDatabase = [
+        // 1-4: SER/ESTAR & BASICS
+        { title: "Ser vs. Estar (both mean 'to be')", topic: "Ser/Estar", 
+          ruleText: "Spanish has TWO verbs for 'to be'. SER is for things that don't change (identity, origin, profession, date, possession). ESTAR is for temporary states (feelings, location, condition, ongoing actions).",
+          trick: "🧠 'How you feel and where you are, always use estar' + 'Ser is ID' (Identity, Description, Date, Origin, Occupation).",
+          goodExample: "✅ Soy profesor (profession = SER)\n✅ Estoy cansado (temporary = ESTAR)\n✅ Soy de México (origin = SER)\n✅ Estoy en casa (location = ESTAR)",
+          badExample: "❌ Estoy profesor\n❌ Soy cansado" },
+        
+        { title: "Gender of nouns (el vs la)", topic: "Gender", 
+          ruleText: "Every Spanish noun is either masculine or feminine. Most words ending in -O are masculine (el libro). Most ending in -A are feminine (la mesa). Learn the article WITH the noun.",
+          trick: "🧠 'DÍA MANO is weird' → el día (day) ends in A but masculine. la mano (hand) ends in O but feminine. -MA words (problema, tema, sistema) are Greek → masculine.",
+          goodExample: "✅ el libro, la mesa, el problema, el día, la mano, el mapa, la foto",
+          badExample: "❌ la libro, el mesa, la problema" },
+        
+        { title: "Making nouns plural", topic: "Gender", 
+          ruleText: "Add -s to words ending in vowel. Add -es to words ending in consonant. If word ends in Z, change Z to C then add -es.",
+          trick: "🧠 'Vowel + S, consonant + ES, Z goes to CES.'",
+          goodExample: "✅ libro → libros, mesa → mesas, papel → papeles, lápiz → lápices",
+          badExample: "❌ papel → papels (should be papeles)" },
+        
+        { title: "Definite articles (el, la, los, las)", topic: "Gender", 
+          ruleText: "THE in Spanish: el (masc sing), la (fem sing), los (masc pl), las (fem pl). Use them more often than in English — with general categories, days of week, body parts.",
+          trick: "🧠 'EL LA LOS LAS — match gender and number. Use with body parts: Me duele la cabeza (My head hurts, literally THE head).'",
+          goodExample: "✅ El lunes voy al cine\n✅ Me lavo las manos\n✅ La música es arte",
+          badExample: "❌ Me duele mi cabeza (use definite article)" },
+        
+        // 5-8: POR/PARA & PAST TENSES
+        { title: "Por vs. Para (both mean 'for')", topic: "Por/Para", 
+          ruleText: "POR = cause, movement, exchange, duration. PARA = destination, purpose, deadline, recipient, opinion. Think: POR looks backward (reason), PARA looks forward (goal).",
+          trick: "🧠 'POR: reason, ride, exchange, duration' — 'PARA: Perfect destination, purpose, deadline, person'",
+          goodExample: "✅ Gracias por la ayuda (cause)\n✅ El regalo es para ti (recipient)\n✅ Caminé por el parque (through)\n✅ Estudio para aprender (purpose)",
+          badExample: "❌ Lo hice para amor (should be por amor)" },
+        
+        { title: "Preterite (simple past - completed actions)", topic: "Past Tenses", 
+          ruleText: "PRETERITE = the simple past tense. Use for actions that started AND finished at a specific time. Clear beginning and end.",
+          trick: "🧠 'Preterite = a PHOTO — one moment, finished. Time words: ayer (yesterday), la semana pasada, anoche.'",
+          goodExample: "✅ Ayer comí pizza = Yesterday I ate pizza\n✅ La semana pasada viajé = Last week I traveled\n✅ Terminé mi tarea = I finished my homework\n✅ Nací en 1990 = I was born in 1990",
+          badExample: "❌ Ayer comía pizza (use preterite)" },
+        
+        { title: "Imperfect (ongoing/habitual past)", topic: "Past Tenses", 
+          ruleText: "IMPERFECT = past tense for ongoing, repeated, habitual actions. Use for 'used to' or 'was/were -ing'. Also for descriptions (age, time, weather, feelings).",
+          trick: "🧠 'Imperfect = a VIDEO — continuous, repeated. Keywords: siempre (always), cada día, de niño (as a child), mientras (while).'",
+          goodExample: "✅ Cuando era niño jugaba fútbol = I used to play soccer\n✅ Mientras estudiaba, sonó el teléfono = While I was studying, the phone rang\n✅ Tenía 10 años = I was 10 years old\n✅ Hacía sol = It was sunny",
+          badExample: "❌ Ayer jugaba fútbol (use preterite: jugué)" },
+        
+        { title: "Preterite vs Imperfect - how to choose", topic: "Past Tenses", 
+          ruleText: "PRETERITE = what happened (completed action). IMPERFECT = what was happening (background/setting). Preterite pushes story forward. Imperfect sets the scene.",
+          trick: "🧠 'Preterite = action (I ate). Imperfect = description (I was hungry). Ask: Did it have an end? Yes = preterite. No/unknown = imperfect.'",
+          goodExample: "✅ Llovía (imperfect = was raining) cuando salí (preterite = I left)\n✅ Cada verano íbamos (imperfect = used to go) a la playa",
+          badExample: "❌ Cada verano fui (implies only once)" },
+        
+        // 9-12: PRESENT TENSE
+        { title: "Present Tense -AR verbs", topic: "Present Tense", 
+          ruleText: "For verbs ending in -AR (hablar, cantar, bailar), remove -AR and add: o, as, a, amos, áis, an.",
+          trick: "🧠 'Yo hablo, tú hablas, él habla, nosotros hablamos, vosotros habláis, ellos hablan.'",
+          goodExample: "✅ Yo hablo español\n✅ Tú cantas bien\n✅ Ella baila salsa\n✅ Nosotros trabajamos",
+          badExample: "❌ Yo hablar (infinitive)" },
+        
+        { title: "Present Tense -ER verbs", topic: "Present Tense", 
+          ruleText: "For verbs ending in -ER (comer, beber, aprender), remove -ER and add: o, es, e, emos, éis, en.",
+          trick: "🧠 'Yo como, tú comes, él come, nosotros comemos, vosotros coméis, ellos comen.'",
+          goodExample: "✅ Yo como pizza\n✅ Tú bebes agua\n✅ Él aprende rápido\n✅ Ellos venden coches",
+          badExample: "❌ Yo comer pizza" },
+        
+        { title: "Present Tense -IR verbs", topic: "Present Tense", 
+          ruleText: "For verbs ending in -IR (vivir, escribir, abrir), remove -IR and add: o, es, e, imos, ís, en.",
+          trick: "🧠 'Yo vivo, tú vives, él vive, nosotros vivimos, vosotros vivís, ellos viven.'",
+          goodExample: "✅ Yo vivo en Madrid\n✅ Tú escribes cartas\n✅ Ella abre la puerta\n✅ Ellos suben al tren",
+          badExample: "❌ Yo vivir en Madrid" },
+        
+        { title: "Present Tense - irregular YO forms", topic: "Present Tense", 
+          ruleText: "Some verbs have irregular YO form only. Common: hacer → hago (I do), poner → pongo (I put), salir → salgo (I leave), traer → traigo (I bring), ver → veo (I see), saber → sé (I know), dar → doy (I give).",
+          trick: "🧠 'Hago, pongo, salgo, traigo, veo, sé, doy — memorize these 7 irregular YO forms.'",
+          goodExample: "✅ Hago mi tarea = I do my homework\n✅ Salgo a las 8 = I leave at 8\n✅ Sé la respuesta = I know the answer",
+          badExample: "❌ Yo hacer (should be hago)" },
+        
+        // 13-16: STEM CHANGING VERBS
+        { title: "Stem-changing: e→ie (pensar, empezar)", topic: "Verbs", 
+          ruleText: "Some verbs change their stem vowel in ALL forms except nosotros and vosotros. E changes to IE. Common: pensar (to think), empezar (to start), entender (to understand), querer (to want), preferir (to prefer).",
+          trick: "🧠 'Boot verbs — inside the boot (yo, tú, él, ellos) changes. Pienso, piensas, piensa, pensamos, pensáis, piensan.'",
+          goodExample: "✅ Pienso que sí = I think so\n✅ Él empieza a las 8 = He starts at 8\n✅ Ellos quieren = They want",
+          badExample: "❌ Él pensa (should be piensa)" },
+        
+        { title: "Stem-changing: o→ue (poder, dormir)", topic: "Verbs", 
+          ruleText: "O changes to UE in all forms except nosotros and vosotros. Common: poder (can), dormir (to sleep), volver (to return), encontrar (to find), recordar (to remember).",
+          trick: "🧠 'Puedo, puedes, puede, podemos, podéis, pueden. The 'o' turns into 'ue' inside the boot.'",
+          goodExample: "✅ Puedo ayudarte = I can help you\n✅ Él duerme 8 horas = He sleeps 8 hours\n✅ Volvemos mañana = We return tomorrow",
+          badExample: "❌ Él podo (should be puede)" },
+        
+        { title: "Stem-changing: e→i (pedir, servir)", topic: "Verbs", 
+          ruleText: "E changes to I in all forms except nosotros and vosotros. Common: pedir (to ask/order), servir (to serve), repetir (to repeat), seguir (to follow), vestirse (to get dressed).",
+          trick: "🧠 'Pido, pides, pide, pedimos, pedís, piden. The 'e' becomes 'i' inside the boot.'",
+          goodExample: "✅ Pido una pizza = I order a pizza\n✅ Él sirve la comida = He serves the food\n✅ Sigo estudiando = I continue studying",
+          badExample: "❌ Él pede (should be pide)" },
+        
+        { title: "Stem-changing: u→ue (jugar)", topic: "Verbs", 
+          ruleText: "JUGAR (to play) changes U to UE: juego, juegas, juega, jugamos, jugáis, juegan. This is the only common verb with this pattern.",
+          trick: "🧠 'Juego al fútbol — U becomes UE except for nosotros.'",
+          goodExample: "✅ Juego al tenis = I play tennis\n✅ Ellos juegan en el parque = They play in the park",
+          badExample: "❌ Ellos jugan (should be juegan)" },
+        
+        // 17-20: FUTURE & CONDITIONAL
+        { title: "Future Tense (will do)", topic: "Future/Conditional", 
+          ruleText: "To say 'will do' in Spanish, add these endings to the FULL infinitive: é, ás, á, emos, éis, án. Same endings for ALL verbs!",
+          trick: "🧠 'Hablaré, comeré, viviré. No exceptions. Just infinitive + ending.'",
+          goodExample: "✅ Mañana estudiaré = Tomorrow I will study\n✅ ¿Vendrás? = Will you come?\n✅ Lo haré mañana = I will do it tomorrow",
+          badExample: "❌ Mañana estudio (present works but future is clearer)" },
+        
+        { title: "Conditional Tense (would do)", topic: "Future/Conditional", 
+          ruleText: "To say 'would do' in Spanish, add endings to the infinitive: ía, ías, ía, íamos, íais, ían. Same as future but with 'ía' instead of 'é'.",
+          trick: "🧠 'Hablaría, comería, viviría = I would speak/eat/live. Endings match -ER/-IR imperfect endings!'",
+          goodExample: "✅ Me gustaría viajar = I would like to travel\n✅ ¿Podrías ayudarme? = Could you help me?\n✅ Lo haría si tuviera tiempo = I would do it if I had time",
+          badExample: "❌ Me gustará viajar (that's future)" },
+        
+        { title: "Future irregulars: short stems", topic: "Future/Conditional", 
+          ruleText: "Some verbs have SHORTENED stems in future/conditional. Common: decir (dir-), hacer (har-), poder (podr-), poner (pondr-), querer (querr-), saber (sabr-), salir (saldr-), tener (tendr-), venir (vendr-).",
+          trick: "🧠 'Diré (I will say), haré (I will do), podré (I will be able to), pondré (I will put), querré (I will want), sabré (I will know), saldré (I will leave), tendré (I will have), vendré (I will come).'",
+          goodExample: "✅ Diré la verdad = I will tell the truth\n✅ Haré mi tarea = I will do my homework\n✅ ¿Podrás venir? = Will you be able to come?",
+          badExample: "❌ Deciré (no, it's diré)" },
+        
+        { title: "Future of probability (I wonder if)", topic: "Future/Conditional", 
+          ruleText: "Use future tense to express probability or conjecture about the present: 'I wonder if' or 'must be'. Example: ¿Dónde estará? = Where could he be?",
+          trick: "🧠 'Future for guesswork. Serán las tres = It's probably 3 o'clock. ¿Quién será? = I wonder who it is.'",
+          goodExample: "✅ ¿Qué hora será? = I wonder what time it is\n✅ Estará cansado = He must be tired\n✅ ¿Dónde pondría las llaves? = Where could I have put the keys?",
+          badExample: "❌ Será las tres (should be serán for plural)" },
+        
+        // 21-24: SUBJUNCTIVE
+        { title: "Subjunctive - when to use it", topic: "Subjunctive", 
+          ruleText: "The SUBJUNCTIVE is a special verb form for uncertainty, wishes, emotions, doubts, recommendations. Use after 'que' when main clause expresses: Wishes, Emotions, Impersonal opinions, Recommendations, Doubt.",
+          trick: "🧠 'WEIRDO: Wishes, Emotions, Impersonal, Recommendations, Doubt, Ojalá.'",
+          goodExample: "✅ Espero que vengas = I hope you come\n✅ Me alegra que estés aquí = I'm glad you're here\n✅ Es importante que estudies = It's important you study\n✅ Dudo que sea cierto = I doubt it's true",
+          badExample: "❌ Espero que vienes (use subjunctive vengas)" },
+        
+        { title: "Subjunctive conjugation -AR verbs", topic: "Subjunctive", 
+          ruleText: "For -AR verbs in subjunctive, replace -AR with: e, es, e, emos, éis, en. (Opposite of present: instead of 'a', use 'e'.)",
+          trick: "🧠 'Present: hablo → Subjunctive: hable. Just flip the vowel: AR becomes ER endings.'",
+          goodExample: "✅ Quiero que hables = I want you to speak\n✅ Espero que trabajes = I hope you work\n✅ Es bueno que estudiemos = It's good that we study",
+          badExample: "❌ Quiero que hablas" },
+        
+        { title: "Subjunctive conjugation -ER/-IR verbs", topic: "Subjunctive", 
+          ruleText: "For -ER and -IR verbs in subjunctive, replace endings with: a, as, a, amos, áis, an. (Opposite of present: instead of 'e', use 'a'.)",
+          trick: "🧠 'Present: como → Subjunctive: coma. Flip the vowel: ER/IR becomes AR endings.'",
+          goodExample: "✅ Espero que comas = I hope you eat\n✅ Quiero que vivas aquí = I want you to live here\n✅ Es importante que escribas = It's important you write",
+          badExample: "❌ Espero que comes" },
+        
+        { title: "Subjunctive with 'cuando' (future events)", topic: "Subjunctive", 
+          ruleText: "Use subjunctive after 'cuando' (when), 'tan pronto como' (as soon as), 'hasta que' (until) when referring to FUTURE events.",
+          trick: "🧠 'If it hasn't happened yet, use subjunctive. Cuando llegues, llámame = When you arrive, call me.'",
+          goodExample: "✅ Cuando tenga tiempo, te llamo = When I have time, I'll call you\n✅ Tan pronto como llegue, te aviso = As soon as he arrives, I'll let you know",
+          badExample: "❌ Cuando tengo tiempo (if future, use subjunctive tenga)" },
+        
+        // 25-28: COMMANDS
+        { title: "Tú commands (informal 'you')", topic: "Commands", 
+          ruleText: "Positive tú commands = use the él/ella form of present tense. Negative commands (don't do) = use subjunctive tú form.",
+          trick: "🧠 'Positive: ¡Habla! (Speak) = él form. Negative: ¡No hables! = subjunctive.'",
+          goodExample: "✅ ¡Come tu comida! = Eat your food!\n✅ ¡Abre la puerta! = Open the door!\n✅ ¡No corras! = Don't run!\n✅ ¡No hables! = Don't speak!",
+          badExample: "❌ ¡No habla! (should be no hables)" },
+        
+        { title: "Irregular tú commands (8 special ones)", topic: "Commands", 
+          ruleText: "Eight verbs have IRREGULAR positive commands: di (say), haz (do/make), ve (go), pon (put), sal (leave), sé (be), ten (have), ven (come).",
+          trick: "🧠 'Vin Diesel Has Ten Weapons — Ven, Di, Haz, Ten, Ve, Pon, Sal, Sé' OR 'Disco has ten venados'",
+          goodExample: "✅ Di la verdad = Tell the truth\n✅ Haz tu tarea = Do your homework\n✅ Ven aquí = Come here\n✅ Ten cuidado = Be careful\n✅ Sé bueno = Be good",
+          badExample: "❌ Dime (that's 'tell me' - different)" },
+        
+        { title: "Usted commands (formal 'you')", topic: "Commands", 
+          ruleText: "For formal commands, use subjunctive third person. -AR verbs: -e, -en. -ER/-IR verbs: -a, -an. Add 'no' for negative.",
+          trick: "🧠 'AR goes to E, ER/IR goes to A. ¡Hable! (Speak - formal). ¡No coma! (Don't eat).'",
+          goodExample: "✅ ¡Hable más despacio! = Speak more slowly (formal)\n✅ ¡No fume aquí! = Don't smoke here\n✅ ¡Venga! = Come (formal)",
+          badExample: "❌ ¡Habla! (that's informal)" },
+        
+        { title: "Nosotros commands (let's do something)", topic: "Commands", 
+          ruleText: "To say 'let's do something', use subjunctive nosotros form. For -AR: -emos. For -ER/-IR: -amos. Add 'no' for negative.",
+          trick: "🧠 'Let's speak = Hablemos. Let's eat = Comamos. Let's live = Vivamos. No hablemos = Let's not speak.'",
+          goodExample: "✅ ¡Hablemos! = Let's talk!\n✅ ¡Comamos! = Let's eat!\n✅ No vayamos = Let's not go",
+          badExample: "❌ ¡Hablamos! (that's present tense, not command)" },
+        
+        // 29-32: REFLEXIVE VERBS
+        { title: "Reflexive verbs (doing to yourself)", topic: "Verbs", 
+          ruleText: "Reflexive verbs = actions you do TO or FOR yourself. Use reflexive pronouns: me, te, se, nos, os, se. Common: lavarse (to wash oneself), levantarse (to get up), vestirse (to dress).",
+          trick: "🧠 'Me lavo = I wash myself. Te lavas = you wash yourself. The 'se' on infinitive (lavarse) means 'oneself'.'",
+          goodExample: "✅ Me despierto a las 7 = I wake up at 7\n✅ Te duchas = You shower\n✅ Él se viste = He gets dressed\n✅ Nos levantamos temprano = We get up early",
+          badExample: "❌ Lavo (needs 'me' for reflexive)" },
+        
+        { title: "Reflexive pronoun placement", topic: "Verbs", 
+          ruleText: "Reflexive pronouns go BEFORE conjugated verbs, but ATTACH to the end of infinitives, gerunds, and positive commands.",
+          trick: "🧠 'Before normal verbs (Me voy). Attach to infinitives (Voy a levantarme). Attach to commands (¡Levántate!).'",
+          goodExample: "✅ Me voy ahora = I'm leaving now\n✅ Voy a bañarme = I'm going to bathe\n✅ ¡Siéntate! = Sit down!\n✅ Estoy lavándome = I'm washing myself",
+          badExample: "❌ Voy me a bañar (wrong order)" },
+        
+        { title: "Reciprocal verbs (each other)", topic: "Verbs", 
+          ruleText: "Use plural reflexive pronouns (nos, os, se) to mean 'each other'. Common: conocerse (to know each other), ayudarse (to help each other), besarse (to kiss each other).",
+          trick: "🧠 'Nos vemos = We see each other. Se ayudan = They help each other. Not to be confused with reflexive (doing to oneself).'",
+          goodExample: "✅ Nos conocemos desde niños = We've known each other since kids\n✅ Se escriben cada semana = They write to each other every week",
+          badExample: "❌ Nos conozco (wrong number)" },
+        
+        { title: "Verbs that change meaning when reflexive", topic: "Verbs", 
+          ruleText: "Some verbs change meaning with reflexive pronoun. Ir = to go, Irse = to leave. Llamar = to call, Llamarse = to be called/named. Poner = to put, Ponerse = to become/put on.",
+          trick: "🧠 'Ir = go, Irse = leave. Llamar = call, Llamarse = be named. Poner = put, Ponerse = become/put on clothing.'",
+          goodExample: "✅ Voy al cine = I'm going to the cinema\n✅ Me voy = I'm leaving\n✅ Me llamo Juan = My name is Juan",
+          badExample: "❌ Me voy al cine (means leaving to cinema, not going)" },
+        
+        // 33-36: PRONOUNS
+        { title: "Direct Object Pronouns (lo, la, los, las)", topic: "Pronouns", 
+          ruleText: "Direct object pronouns replace 'it' or 'them' (the thing receiving the action). lo = it (masc), la = it (fem), los = them (masc), las = them (fem). Go BEFORE conjugated verbs.",
+          trick: "🧠 '¿Ves el libro? Lo veo. (See the book? I see it.) ¿Ves la mesa? La veo.'",
+          goodExample: "✅ ¿Tienes la manzana? La como = Do you have the apple? I eat it\n✅ Compro los libros. Los leo = I buy the books. I read them",
+          badExample: "❌ Lo tengo libro (don't use lo AND the noun together)" },
+        
+        { title: "Indirect Object Pronouns (me, te, le, nos, les)", topic: "Pronouns", 
+          ruleText: "Indirect object pronouns replace 'to/for me, you, him/her, us, them'. Show WHO benefits. me, te, le, nos, os, les. Common with gustar.",
+          trick: "🧠 'Me = to me, te = to you, le = to him/her/you formal, nos = to us, les = to them/you all.'",
+          goodExample: "✅ Me das el libro? = Do you give me the book?\n✅ Le escribo una carta = I write him/her a letter\n✅ Nos gusta la música = We like music",
+          badExample: "❌ Yo le doy (incomplete — give WHAT?)" },
+        
+        { title: "Double object pronouns (both indirect + direct)", topic: "Pronouns", 
+          ruleText: "With both indirect (to whom) and direct (what), put INDIRECT first, then DIRECT. And 'le' + 'lo' becomes 'se lo' (to avoid saying le lo).",
+          trick: "🧠 'I give it to him: Le + lo → Se lo doy. Le changes to SE before lo/la/los/las.'",
+          goodExample: "✅ Se lo di = I gave it to him/her\n✅ ¿Me la prestas? = Will you lend it to me?\n✅ Te los envío = I send them to you",
+          badExample: "❌ Le lo di (must change to se lo)" },
+        
+        { title: "Personal 'a' (when people are the object)", topic: "Pronouns", 
+          ruleText: "When the direct object is a SPECIFIC PERSON or PET, put an 'a' before them. Objects DO NOT get 'a'. This 'a' has no English translation.",
+          trick: "🧠 'People and pets get the little a. If it's a thing, no a brings.'",
+          goodExample: "✅ Veo a Juan = I see Juan\n✅ Llamo a mi madre = I call my mom\n✅ ¿Conoces a María? = Do you know María?\n✅ Veo la mesa = I see the table (no a)",
+          badExample: "❌ Veo Juan (missing personal a)" },
+        
+        // 37-40: EXPRESSIONS
+        { title: "Tener expressions (have hunger, not be hungry)", topic: "Expressions", 
+          ruleText: "In English we say 'I AM hungry/cold/scared'. In Spanish, you HAVE these things. Use TENER (to have) + noun.",
+          trick: "🧠 'Tengo hambre (hunger), sed (thirst), calor (heat), frío (cold), sueño (sleepiness), miedo (fear), prisa (hurry), razón (right/correct).'",
+          goodExample: "✅ Tengo hambre = I'm hungry\n✅ ¿Tienes frío? = Are you cold?\n✅ Tenemos sueño = We're sleepy\n✅ Tienes razón = You're right",
+          badExample: "❌ Soy hambre, Estoy hambre" },
+        
+        { title: "Gustar and similar verbs (backwards)", topic: "Expressions", 
+          ruleText: "In Spanish, you don't 'like' something. Instead, the thing 'pleases' you. 'Me gusta el café' = Coffee pleases me = I like coffee. Similar: encantar (to love), importar (to matter), molestar (to bother), doler (to hurt).",
+          trick: "🧠 'GUSTA = it pleases (singular). GUSTAN = they please (plural). Me gusta el café, me gustan los libros.'",
+          goodExample: "✅ Me gusta la música = I like music\n✅ Nos encanta viajar = We love to travel\n✅ ¿Te importa? = Does it matter to you?\n✅ Me duele la cabeza = My head hurts",
+          badExample: "❌ Yo gusto café (means 'I please coffee')" },
+        
+        { title: "Hay vs. Está (there is/there are)", topic: "Expressions", 
+          ruleText: "HAY means 'there is' or 'there are' — talking about EXISTENCE. ESTÁ/ESTÁN means 'is/are located' — talking about POSITION of a specific thing.",
+          trick: "🧠 'HAY = existence (Hay un banco = there exists a bank). ESTÁ = position (El banco está allí = the bank is right there).'",
+          goodExample: "✅ Hay un libro en la biblioteca = There's a book in the library\n✅ El libro está en la mesa = The book is on the table",
+          badExample: "❌ El libro hay en la mesa (hay can't be used for specific location)" },
+        
+        { title: "Acabar de + infinitive (just did)", topic: "Expressions", 
+          ruleText: "To say 'I just did something' in Spanish: use ACABAR (to finish) + DE + another verb in infinitive form.",
+          trick: "🧠 'Acabo de comer = I finish OF eating = I just ate.'",
+          goodExample: "✅ Acabo de llegar = I just arrived\n✅ Acabamos de ver la película = We just watched the movie\n✅ Él acaba de llamar = He just called",
+          badExample: "❌ Acabo comer (missing 'de')" },
+        
+        // 41-44: MORE EXPRESSIONS
+        { title: "Ir + a + infinitive (going to do)", topic: "Expressions", 
+          ruleText: "To say 'I am going to do something' in Spanish: use IR (to go) + A + another verb in infinitive form.",
+          trick: "🧠 'Same as English! I am going TO EAT = Voy a comer. Just add 'a' after the 'going'.'",
+          goodExample: "✅ Voy a estudiar = I'm going to study\n✅ Vamos a viajar = We're going to travel\n✅ ¿Vas a comer? = Are you going to eat?",
+          badExample: "❌ Voy estudiar (missing 'a')" },
+        
+        { title: "Volver a + infinitive (do again)", topic: "Expressions", 
+          ruleText: "To say 'do something again' in Spanish: use VOLVER (to return) + A + infinitive.",
+          trick: "🧠 'Vuelvo a comer = I return to eating = I eat again.'",
+          goodExample: "✅ Vuelve a intentarlo = Try it again\n✅ Volví a llamar = I called again\n✅ ¿Vas a volver a estudiar? = Are you going to study again?",
+          badExample: "❌ Vuelvo comer (missing 'a')" },
+        
+        { title: "Dejar de + infinitive (stop doing)", topic: "Expressions", 
+          ruleText: "To say 'stop doing something' in Spanish: use DEJAR (to leave/stop) + DE + infinitive.",
+          trick: "🧠 'Dejo de fumar = I leave OF smoking = I stop smoking.'",
+          goodExample: "✅ Deja de molestar = Stop bothering\n✅ Dejé de correr = I stopped running\n✅ Tengo que dejar de comer azúcar = I have to stop eating sugar",
+          badExample: "❌ Dejo fumar (missing 'de')" },
+        
+        { title: "Seguir + gerund (still doing)", topic: "Expressions", 
+          ruleText: "To say 'still doing something' in Spanish: use SEGUIR (to follow/continue) + gerund (-ando/-iendo form).",
+          trick: "🧠 'Sigo estudiando = I continue studying = I'm still studying.'",
+          goodExample: "✅ Sigo aprendiendo = I'm still learning\n✅ Sigue lloviendo = It's still raining\n✅ ¿Sigues trabajando? = Are you still working?",
+          badExample: "❌ Sigo estudio (should be sigo estudiando)" },
+        
+        // 45-48: VOCABULARY TRICKS
+        { title: "Saber vs. Conocer (both 'to know')", topic: "Expressions", 
+          ruleText: "SABER = to know facts, information, or how to do something. CONOCER = to know people, places, or be familiar with something.",
+          trick: "🧠 'Saber = facts and skills. Conocer = CONtact with people and places.'",
+          goodExample: "✅ Sé la respuesta = I know the answer\n✅ Sé cocinar = I know how to cook\n✅ Conozco a María = I know María\n✅ Conozco Madrid = I know Madrid",
+          badExample: "❌ Conozco la respuesta (should be sé)" },
+        
+        { title: "Poder vs. Saber (can vs. know how)", topic: "Expressions", 
+          ruleText: "PODER = to be able to/can (permission or physical ability). SABER = to know how to (learned skill).",
+          trick: "🧠 'Puedo nadar = I can swim (physically able). Sé nadar = I know how to swim (learned skill).'",
+          goodExample: "✅ Puedo ir al baño? = May I go?\n✅ Sé tocar la guitarra = I know how to play guitar\n✅ No puedo abrir la puerta = I can't open it",
+          badExample: "❌ Sé ir al baño (that means 'I know how to go')" },
+        
+        { title: "Pedir vs. Preguntar (to ask)", topic: "Expressions", 
+          ruleText: "PEDIR = to ask FOR something (request an object/service). PREGUNTAR = to ask a QUESTION.",
+          trick: "🧠 'Pedir = request (pedir una pizza). Preguntar = question (preguntar la hora).'",
+          goodExample: "✅ Voy a pedir la cuenta = I'm going to ask for the bill\n✅ Te pregunto la hora = I ask you the time",
+          badExample: "❌ Preguntar una pizza (should be pedir)" },
+        
+        { title: "Llevar vs. Traer (to take/to bring)", topic: "Expressions", 
+          ruleText: "LLEVAR = to take (away from speaker). TRAER = to bring (toward speaker). Think of direction relative to where you are.",
+          trick: "🧠 'Llevar = take there (away). Traer = bring here (toward). Llevo el libro a la biblioteca. Trae el libro aquí.'",
+          goodExample: "✅ Llevo los niños a la escuela = I take the kids to school\n✅ Trae tu tarea = Bring your homework",
+          badExample: "❌ Trae los niños a la escuela (unless they're coming toward you)" },
+        
+        // 49-52: TIME & QUANTITY
+        { title: "Hace + time + que (ago / for)", topic: "Expressions", 
+          ruleText: "HACE + time + QUE = 'X time ago' (with preterite) or 'for X time' (with present). Hace dos años que estudié = I studied 2 years ago. Hace dos años que estudio = I've studied for 2 years.",
+          trick: "🧠 'Hace = it makes. Hace dos años que estudio = It makes two years that I study.'",
+          goodExample: "✅ Hace una semana que llegué = I arrived a week ago\n✅ Hace tres años que vivo aquí = I've lived here for 3 years\n✅ ¿Cuánto tiempo hace que estudias? = How long have you been studying?",
+          badExample: "❌ Hace dos años estudio (missing 'que')" },
+        
+        { title: "Ya vs. Todavía (already vs. still/not yet)", topic: "Expressions", 
+          ruleText: "YA = already / now (positive, completed). TODAVÍA = still / not yet (ongoing or negative).",
+          trick: "🧠 'Ya = 'yup, already done'. Todavía = 'to da via (still on the way) — not there yet.'",
+          goodExample: "✅ Ya comí = I already ate\n✅ Todavía no comí = I haven't eaten yet\n✅ ¿Ya llegaste? = You already arrived?\n✅ Todavía estoy trabajando = I'm still working",
+          badExample: "❌ Ya no comí (that means 'I no longer ate' — different)" },
+        
+        { title: "Muy vs. Mucho (very vs. a lot)", topic: "Expressions", 
+          ruleText: "MUY = 'very' — goes before adjectives or adverbs. MUCHO = 'a lot/many' — goes after verbs or before nouns (changes gender/number: mucho/mucha/muchos/muchas).",
+          trick: "🧠 'Muy bien = very good. Me gusta mucho = I like it a lot. Muchos libros = many books.'",
+          goodExample: "✅ Muy interesante = very interesting\n✅ Me gusta mucho = I like it a lot\n✅ Mucha gente = many people\n✅ Trabajo mucho = I work a lot",
+          badExample: "❌ Muy libros (muy can't go before nouns)" },
+        
+        { title: "Bien vs. Bueno (well vs. good)", topic: "Expressions", 
+          ruleText: "BIEN = 'well' (adverb — describes a verb). BUENO/BUEN = 'good' (adjective — describes a noun). Bueno becomes BUEN before masculine singular noun.",
+          trick: "🧠 'Bien modifies verbs: Hablo bien. Bueno modifies nouns: Es un buen libro.'",
+          goodExample: "✅ Hablas bien español = You speak Spanish well\n✅ Estoy bien = I'm well\n✅ Es un buen restaurante = It's a good restaurant\n✅ La comida es buena = The food is good",
+          badExample: "❌ Hablas bueno español" },
+        
+        // 53-56: MORE QUANTITY
+        { title: "Poco vs. Un poco (little vs. a little)", topic: "Expressions", 
+          ruleText: "POCO = 'little/few' (negative — not enough). UN POCO = 'a little bit' (positive — some).",
+          trick: "🧠 'Without 'un' = negative. With 'un' = positive amount.'",
+          goodExample: "✅ Hay poca agua = There's little water (not enough)\n✅ Tengo un poco de tiempo = I have a little time\n✅ Pocas personas vinieron = Few people came",
+          badExample: "❌ Tengo poco dinero (means I have little, not some — be careful!)" },
+        
+        { title: "Demasiado (too much)", topic: "Expressions", 
+          ruleText: "DEMASIADO = 'too much' or 'too many' (usually excessive/negative). Changes gender/number: demasiado/a/os/as.",
+          trick: "🧠 'Demasiado = 'the massive amount' — usually excessive.'",
+          goodExample: "✅ Demasiado caro = too expensive\n✅ Hay demasiada gente = There are too many people\n✅ Comes demasiado = You eat too much",
+          badExample: "❌ Demasiado bueno (can be positive but rare)" },
+        
+        { title: "Bastante (enough / quite)", topic: "Expressions", 
+          ruleText: "BASTANTE = 'enough' or 'quite a bit'. Adjective: changes to bastantes for plural. Adverb: doesn't change.",
+          trick: "🧠 'Bastante = 'bastion of enough' — sufficient amount.'",
+          goodExample: "✅ Tengo bastante dinero = I have enough money\n✅ Hay bastantes sillas = There are enough chairs\n✅ Es bastante fácil = It's quite easy",
+          badExample: "❌ Bastante poco (contradiction)" },
+        
+        { title: "Tan vs. Tanto (so/as ... as)", topic: "Expressions", 
+          ruleText: "TAN = before adjectives/adverbs (tan bueno = so good). TANTO = before nouns (tanto dinero = so much money) or verb (trabaja tanto = he works so much).",
+          trick: "🧠 'Tan + adjective, tanto + noun. Tanto como = as much as.'",
+          goodExample: "✅ Es tan inteligente como ella = He's as smart as her\n✅ Tengo tanto dinero = I have so much money\n✅ No trabajo tanto = I don't work that much",
+          badExample: "❌ Tanto bueno (should be tan bueno)" },
+        
+        // 57-60: CONJUNCTIONS & ACCENTS
+        { title: "Sino vs. Si no (but rather vs. if not)", topic: "Conjunctions", 
+          ruleText: "SINO = 'but rather' (used after negative statement to correct it). SI NO = 'if not' (conditional, two separate words).",
+          trick: "🧠 'Sino is one word meaning 'but rather'. Si no = two words = conditional.'",
+          goodExample: "✅ No quiero café, sino té = I don't want coffee, but rather tea\n✅ Si no llueve, iremos = If it doesn't rain, we'll go\n✅ No es difícil, sino fácil = It's not hard, but rather easy",
+          badExample: "❌ No es azul si no rojo (should be sino)" },
+        
+        { title: "También vs. Tampoco (also vs. neither)", topic: "Expressions", 
+          ruleText: "TAMBIÉN = 'also/too' (affirmative sentences). TAMPOCO = 'neither/not either' (negative sentences).",
+          trick: "🧠 'También = 'tam-bien' (also good). Tampoco = 'tam-poco' (also little → not either).'",
+          goodExample: "✅ Me gusta el café también = I like coffee too\n✅ No me gusta el té tampoco = I don't like tea either\n✅ Yo también = Me too",
+          badExample: "❌ No me gusta también (should be tampoco)" },
+        
+        { title: "Accent rules (aguda, llana, esdrújula)", topic: "Accents", 
+          ruleText: "Rule 1: Words ending in N, S, or vowel → stress on second-to-last syllable. Rule 2: Words ending in other consonants → stress on last syllable. If a word breaks these rules, add a written accent on the stressed vowel. All esdrújulas (stress on third-to-last) ALWAYS have accent.",
+          trick: "🧠 'N/S/Vowel rule: no accent if natural. Break the rule → add accent. teléfono, música = always accent.'",
+          goodExample: "✅ hablo (HA-blo) — no accent needed\n✅ habló (ha-BLÓ) — accent on O\n✅ teléfono (te-LE-fo-no) — always accent",
+          badExample: "❌ escribi (needs accent: escribí)" },
+        
+        { title: "Accents on question words", topic: "Accents", 
+          ruleText: "Question words have written accents when ASKING a question or expressing surprise. Without accent, they are connecting words.",
+          trick: "🧠 'Accent = question. ¿Qué? (What?) vs Que (that). ¿Cómo? (How?) vs Como (as/like).'",
+          goodExample: "✅ ¿Qué quieres? = What do you want?\n✅ No sé qué hacer = I don't know what to do (indirect question still has accent)\n✅ La casa que compré = The house that I bought (no accent)",
+          badExample: "❌ Que quieres (missing accent)" },
+        
+        // 61-62: NUMBERS & ADJECTIVES
+        { title: "Numbers 1-10 with tricks", topic: "Numbers", 
+          ruleText: "uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez. Note: 'uno' becomes 'un' before masculine nouns (un libro) and 'una' before feminine (una mesa).",
+          trick: "🧠 'UNO DOS TRES — Uno becomes Un before noun. CINCO is the only number with C.'",
+          goodExample: "✅ un libro, una mesa, veintiún años (21 years — un with accent)",
+          badExample: "❌ uno libro (should be un libro)" },
+        
+        { title: "Adjective agreement (gender + number)", topic: "Adjectives", 
+          ruleText: "Adjectives must match the noun in gender (masculine/feminine) and number (singular/plural). Usually -o ending for masculine, -a for feminine. Add -s or -es for plural.",
+          trick: "🧠 'Noun and adjective — same team. El chico alto, la chica alta, los chicos altos, las chicas altas.'",
+          goodExample: "✅ El perro negro = The black dog (masc sing)\n✅ La casa blanca = The white house (fem sing)\n✅ Los libros interesantes = The interesting books (masc pl)",
+          badExample: "❌ La casa blanco (should be blanca)" }
+    ];
+
+    // Verify count
+    console.log("Total rules loaded:", rulesDatabase.length);
+
+    let rules = [];
+    let nextId = 1;
+    let viewMode = "due";
+
+    function initRules() {
+        const today = getTodayStr();
+        rules = rulesDatabase.map((r, idx) => ({
+            id: idx + 1,
+            title: r.title,
+            topic: r.topic,
+            ruleText: r.ruleText,
+            trick: r.trick,
+            goodExample: r.goodExample,
+            badExample: r.badExample,
+            ease: 2.5,
+            interval: 1,
+            nextReview: today,
+            mastered: false,
+            favorite: false
+        }));
+        nextId = rules.length + 1;
+        document.getElementById("totalRules").innerHTML = `${rules.length} total`;
+    }
+
+    function saveToLocal() {
+        localStorage.setItem("srs_rules_60_final", JSON.stringify(rules));
+        localStorage.setItem("srs_nextId_60_final", nextId);
+    }
+
+    function loadFromLocal() {
+        const stored = localStorage.getItem("srs_rules_60_final");
+        if (stored) {
+            rules = JSON.parse(stored);
+            const storedId = localStorage.getItem("srs_nextId_60_final");
+            if (storedId) nextId = parseInt(storedId);
+        } else {
+            initRules();
+        }
+        document.getElementById("totalRules").innerHTML = `${rules.length} total`;
+    }
+
+    function updateMasteredFlags() { rules.forEach(r => { if (r.interval >= 21) r.mastered = true; }); }
+    function getDueRules() { const today = getTodayStr(); return rules.filter(r => r.nextReview <= today); }
+    function getFavoriteRules() { return rules.filter(r => r.favorite); }
+
+    function toggleFavorite(id) {
+        const rule = rules.find(r => r.id === id);
+        if (rule) {
+            rule.favorite = !rule.favorite;
+            saveToLocal();
+            render();
+        }
+    }
+
+    function playAudio(title, btnElement) {
+        speakText(title, btnElement);
+    }
+
+    function render() {
+        updateMasteredFlags();
+        const searchTerm = document.getElementById("searchInput").value.toLowerCase();
+        const topicFilter = document.getElementById("topicFilter").value;
+        
+        let filtered = [];
+        if (viewMode === "due") filtered = getDueRules();
+        else if (viewMode === "fav") filtered = getFavoriteRules();
+        else filtered = [...rules];
+        
+        filtered = filtered.filter(r => {
+            const matchSearch = r.title.toLowerCase().includes(searchTerm) || 
+                                r.ruleText.toLowerCase().includes(searchTerm) ||
+                                r.trick.toLowerCase().includes(searchTerm);
+            const matchTopic = topicFilter === "all" || r.topic === topicFilter;
+            return matchSearch && matchTopic;
+        });
+        
+        const dueCount = getDueRules().length;
+        const masteredCount = rules.filter(r => r.mastered).length;
+        const favoriteCount = rules.filter(r => r.favorite).length;
+        document.getElementById("dueCount").innerText = `${dueCount} due`;
+        document.getElementById("masteredCount").innerText = `${masteredCount} mastered`;
+        document.getElementById("favoriteCount").innerHTML = `${favoriteCount} ★ fav`;
+        const progress = rules.length ? (masteredCount / rules.length) * 100 : 0;
+        document.getElementById("progressFill").style.width = `${progress}%`;
+        
+        const container = document.getElementById("rulesList");
+        if (filtered.length === 0) {
+            container.innerHTML = `<div class="empty-state">✨ No rules to review. Add more or check back tomorrow!</div>`;
+            return;
+        }
+        
+        container.innerHTML = filtered.map(rule => {
+            const isDue = rule.nextReview <= getTodayStr();
+            return `<div class="rule-card ${isDue ? 'due-today' : ''} ${rule.favorite ? 'favorite' : ''}">
+                <div class="rule-title">
+                    <span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <button class="audio-btn" data-title="${escapeHtml(rule.title)}" data-id="${rule.id}">🔊</button>
+                        <span>${escapeHtml(rule.title)}</span>
+                    </span>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <span class="topic-badge">${escapeHtml(rule.topic)}</span>
+                        <button class="favorite-star ${rule.favorite ? 'active' : ''}" data-id="${rule.id}">${rule.favorite ? '★' : '☆'}</button>
+                    </div>
+                </div>
+                <div class="explanation-box">📖 ${escapeHtml(rule.ruleText)}</div>
+                <div class="trick-box"><div class="trick-label">🧠 MEMORY TRICK</div><div>${escapeHtml(rule.trick)}</div></div>
+                <div class="examples">
+                    <div class="example-good">${escapeHtml(rule.goodExample || "✅ Add example")}</div>
+                    ${rule.badExample ? `<div class="example-bad">${escapeHtml(rule.badExample)}</div>` : ''}
+                </div>
+                <div class="mastery-buttons">
+                    <button class="mastery-btn btn-again" data-id="${rule.id}" data-quality="0">🔄 Again</button>
+                    <button class="mastery-btn btn-hard" data-id="${rule.id}" data-quality="1">⚡ Hard</button>
+                    <button class="mastery-btn btn-good" data-id="${rule.id}" data-quality="2">👍 Good</button>
+                    <button class="mastery-btn btn-easy" data-id="${rule.id}" data-quality="3">⭐ Easy</button>
+                </div>
+                <div class="review-badge">Next: ${rule.nextReview}</div>
+            </div>`;
+        }).join("");
+        
+        document.querySelectorAll(".audio-btn").forEach(btn => {
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                const title = btn.dataset.title;
+                playAudio(title, btn);
+            };
+        });
+        
+        document.querySelectorAll(".mastery-btn").forEach(btn => {
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                const id = parseInt(btn.dataset.id);
+                const quality = parseInt(btn.dataset.quality);
+                const rule = rules.find(r => r.id === id);
+                if (rule) {
+                    const { nextReview, ease, interval } = getNextReview(quality, rule.ease, rule.interval);
+                    rule.nextReview = nextReview;
+                    rule.ease = ease;
+                    rule.interval = interval;
+                    if (interval >= 21) rule.mastered = true;
+                    saveToLocal();
+                    render();
+                    showToast(`"${rule.title.substring(0, 40)}..." scheduled`);
+                }
+            };
+        });
+        
+        document.querySelectorAll(".favorite-star").forEach(star => {
+            star.onclick = (e) => {
+                e.stopPropagation();
+                const id = parseInt(star.dataset.id);
+                toggleFavorite(id);
+            };
+        });
+    }
+
+    function addNewRule() {
+        const title = document.getElementById("newTitle").value.trim();
+        const topic = document.getElementById("newTopic").value;
+        const ruleText = document.getElementById("newRuleText").value.trim();
+        const trick = document.getElementById("newTrick").value.trim() || "🧠 Your custom trick";
+        const goodEx = document.getElementById("newGoodEx").value.trim() || "✅ Example";
+        const badEx = document.getElementById("newBadEx").value.trim();
+        if (!title || !ruleText) { alert("Need title and explanation"); return; }
+        rules.push({
+            id: nextId++, title, topic, ruleText, trick,
+            goodExample: goodEx, badExample: badEx,
+            ease: 2.5, interval: 1, nextReview: getTodayStr(),
+            mastered: false, favorite: false
+        });
+        saveToLocal(); render(); closeModal(); clearModal();
+        showToast(`Added "${title}"`);
+        document.getElementById("totalRules").innerHTML = `${rules.length} total`;
+    }
+    
+    function clearModal() { ["newTitle","newRuleText","newTrick","newGoodEx","newBadEx"].forEach(id => document.getElementById(id).value = ""); }
+    function openModal() { document.getElementById("ruleModal").style.display = "flex"; }
+    function closeModal() { document.getElementById("ruleModal").style.display = "none"; clearModal(); }
+    function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m])); }
+
+    document.getElementById("openModalBtn").onclick = openModal;
+    document.getElementById("closeModalBtn").onclick = closeModal;
+    document.getElementById("saveRuleBtn").onclick = addNewRule;
+    document.getElementById("searchInput").oninput = render;
+    document.getElementById("topicFilter").onchange = render;
+    document.getElementById("showDueBtn").onclick = () => { viewMode = "due"; document.querySelectorAll(".toggle-btn").forEach(btn => btn.classList.remove("active")); document.getElementById("showDueBtn").classList.add("active"); render(); };
+    document.getElementById("showAllBtn").onclick = () => { viewMode = "all"; document.querySelectorAll(".toggle-btn").forEach(btn => btn.classList.remove("active")); document.getElementById("showAllBtn").classList.add("active"); render(); };
+    document.getElementById("showFavBtn").onclick = () => { viewMode = "fav"; document.querySelectorAll(".toggle-btn").forEach(btn => btn.classList.remove("active")); document.getElementById("showFavBtn").classList.add("active"); render(); };
+    window.onclick = (e) => { if (e.target === document.getElementById("ruleModal")) closeModal(); };
+    
+    loadFromLocal(); render();
+</script>
+</body>
+</html>
